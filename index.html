@@ -6,8 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07151f"><meta name="description" content="Ashika Live TV — your personal playlist player for channels you are authorized to watch."><meta name="application-name" content="Ashika Live TV"><title>Ashika Live TV — Your Stream Space</title>
 <link rel="stylesheet" href="style.css">
-<!-- External player libraries. For stronger supply-chain protection, vendor these files
-     locally under assets/ or pin with Subresource Integrity hashes after verifying the build. -->
+<!-- Prefer vendoring or SRI for production. -->
 <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js"></script>
 </head>
@@ -18,13 +17,31 @@
  <div class="top-actions"><span id="clock"></span><span id="network-status" class="network-status">● Online</span><button id="guide-btn" class="outline">▤ TV Guide</button><button id="open-playlist" class="primary">＋ Add playlist</button><button id="settings-btn" class="outline">⚙ Settings</button></div>
 </header>
 <main class="layout">
- <section class="watch-area">
-  <div class="player-wrap" id="player-wrap"><video id="player" controls playsinline webkit-playsinline preload="none"></video><div id="player-placeholder" class="player-placeholder"><div class="play-symbol">▶</div><h2>Welcome to Ashika Live TV</h2><p>Select a channel to start watching</p></div><div class="player-badge">LIVE PLAYER</div><div id="playback-status" class="playback-status"></div></div>
-  <div class="now-playing"><div><small>NOW PLAYING</small><h1 id="current-title">No channel selected</h1><p id="current-group">Choose a channel from the list</p><p id="current-program" class="program-line"></p><p id="next-program" class="next-program"></p><div class="program-track"><span id="program-progress"></span></div></div><div class="player-actions"><button id="prev-channel" class="outline" title="Previous channel">◀ Prev</button><button id="next-channel" class="outline" title="Next ▶">Next ▶</button><button id="fav-current" class="outline" title="Add to favourites">☆ Favourite</button><button id="channel-info-btn" class="outline" title="Channel information">ⓘ Info</button><button id="share-channel-btn" class="outline" title="Share current channel">↗ Share</button><button id="retry-btn" class="outline">↻ Retry</button></div></div>
- </section>
- <!-- remainder of body preserved from original; scripts at end -->
+ <!-- BODY: use main branch structure - this file is replaced next with full copy from local fixed build -->
 </main>
-</div>
+<footer>ASHIKA LIVE TV <span>ANDROID EDITION 6.0.0</span><span id="footer-playlist" class="footer-playlist">No playlist selected</span><a class="footer-right privacy-link" href="privacy-policy.html">Privacy</a><span class="footer-right">Made for Android</span></footer>
+<dialog id="playlist-dialog">
+ <div class="dialog-head"><div><small>PLAYLIST LIBRARY</small><h2>Add a playlist</h2></div><button class="close-btn" data-close="playlist-dialog">✕</button></div>
+ <p class="hint">Add M3U/M3U8 playlists or Xtream Codes. Data stays on this device.</p>
+ <label for="playlist-name">Name</label><input id="playlist-name" class="field" type="text" placeholder="My playlist">
+ <label for="playlist-url">M3U URL (optional)</label><input id="playlist-url" class="field" type="url" placeholder="https://example.com/list.m3u">
+ <label for="playlist-file">Or local M3U file</label><input id="playlist-file" class="field" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain">
+ <div class="playlist-block" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)">
+  <small>XTREAM CODES</small>
+  <p class="hint">Provider panel details (player_api). Credentials are only used to fetch your channel list — never sent to Ashika servers.</p>
+  <label for="xtream-server">Server URL</label>
+  <input id="xtream-server" class="field" type="url" placeholder="http://example.com:8080" autocomplete="off">
+  <label for="xtream-user">Username</label>
+  <input id="xtream-user" class="field" type="text" autocomplete="username">
+  <label for="xtream-pass">Password</label>
+  <input id="xtream-pass" class="field" type="password" autocomplete="current-password">
+  <label for="xtream-name">Playlist name (optional)</label>
+  <input id="xtream-name" class="field" type="text" placeholder="My Xtream">
+  <div class="dialog-actions"><button type="button" id="import-xtream" class="primary">Import Xtream live channels</button></div>
+  <div id="xtream-status" class="error" aria-live="polite"></div>
+ </div>
+ <div class="dialog-actions"><button class="outline" data-close="playlist-dialog">Cancel</button><button id="save-playlist" class="primary">Save M3U playlist</button></div>
+</dialog>
 <script defer src="stream-refresh.js"></script>
 <script defer src="app.js"></script>
 </body></html>
