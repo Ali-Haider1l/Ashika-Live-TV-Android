@@ -90,18 +90,25 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(true);
+        settings.setAllowContentAccess(false);  // tightened: was true
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setLoadsImagesAutomatically(true);
         settings.setBlockNetworkImage(false);
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            settings.setSafeBrowsingEnabled(true);
+        }
         settings.setCacheMode(android.webkit.WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
+        // Prefer first-party cookies only; third-party cookies are not required for the player
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
-        cookies.setAcceptThirdPartyCookies(webView, true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            cookies.setAcceptThirdPartyCookies(webView, false);
+        }
 
         final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -208,7 +215,6 @@ public class MainActivity extends Activity {
         if (bannerLoaded) webViewLayoutParams.bottomMargin = dp(50);
         root.addView(webView, 0, webViewLayoutParams);
     }
-
 
     private int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
@@ -352,12 +358,15 @@ public class MainActivity extends Activity {
             webView.setVisibility(isInPictureInPictureMode ? View.GONE : View.VISIBLE);
         }
         if (fullscreenView != null) {
-            fullscreenView.setVisibility(isInPictureInPictureMode ? View.VISIBLE : View.VISIBLE);
+            fullscreenView.setVisibility(View.VISIBLE);
         }
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        // Note: For full modern support migrate Activity → AppCompatActivity
+        // and use OnBackPressedDispatcher. Kept for minSdk 23 compatibility.
         if (fullscreenView != null) {
             hideFullscreen();
         } else if (webView != null && webView.canGoBack()) {
